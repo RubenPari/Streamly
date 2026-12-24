@@ -1,0 +1,231 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  @if (state() === 'loading') {
+    <div class="animate-pulse" aria-hidden="true">
+      <div class="h-56 w-full rounded-2xl bg-surface-800 sm:h-80"></div>
+      <div class="mt-6 flex gap-6">
+        <div class="h-56 w-36 shrink-0 rounded-xl bg-surface-800 sm:w-48"></div>
+        <div class="flex-1 space-y-3 pt-4">
+          <div class="h-8 w-2/3 rounded bg-surface-800"></div>
+          <div class="h-4 w-1/3 rounded bg-surface-800"></div>
+          <div class="h-4 w-1/2 rounded bg-surface-800"></div>
+        </div>
+      </div>
+    </div>
+  } @else if (state() === 'notfound') {
+    <div class="py-20 text-center">
+      <h1 class="text-2xl font-bold">Titolo non trovato</h1>
+      <p class="mt-2 text-muted">Il film o la serie che cerchi non esiste o è stato rimosso.</p>
+      <a routerLink="/" class="mt-6 inline-block text-sm font-semibold text-accent-400 hover:text-accent-500">
+        Torna alla home
+      </a>
+    </div>
+  } @else if (state() === 'error') {
+    <div class="flex items-center gap-3 py-10 text-sm text-muted">
+      <p>Impossibile caricare la scheda.</p>
+      <button
+        type="button"
+        (click)="retry()"
+        class="rounded-full border border-white/10 px-3 py-1 font-medium transition-colors hover:border-accent-400 hover:text-ink"
+      >
+        Riprova
+      </button>
+    </div>
+  } @else if (detail(); as d) {
+    <article>
+      <div class="relative overflow-hidden rounded-2xl bg-surface-900">
+        @if (backdrop()) {
+          <img [src]="backdrop()" alt="" class="h-56 w-full object-cover sm:h-80" />
+        } @else {
+          <div class="h-56 w-full sm:h-80"></div>
+        }
+        <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/50 to-transparent"></div>
+      </div>
+
+      <div class="relative -mt-24 flex flex-col gap-6 px-2 sm:-mt-32 sm:flex-row sm:items-end sm:px-6">
+        <div class="w-36 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-surface-800 shadow-2xl sm:w-48">
+          @if (posterUrl(d.posterPath)) {
+            <img [src]="posterUrl(d.posterPath)" [alt]="d.title" class="aspect-[2/3] w-full object-cover" />
+          } @else {
+            <div class="flex aspect-[2/3] w-full items-center justify-center p-3 text-center text-sm text-muted">
+              {{ d.title }}
+            </div>
+          }
+        </div>
+
+        <div class="min-w-0 flex-1 pb-1">
+          <h1 class="text-3xl font-black tracking-tight sm:text-4xl">{{ d.title }}</h1>
+          @if (d.originalTitle && d.originalTitle !== d.title) {
+            <p class="mt-1 text-sm text-muted">Titolo originale: {{ d.originalTitle }}</p>
+          }
+          <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            <span class="font-bold text-accent-400">★ {{ d.voteAverage.toFixed(1) }}</span>
+            @if (d.year) {
+              <span>{{ d.year }}</span>
+            }
+            @if (d.type === 'movie') {
+              @if (d.runtimeMinutes) {
+                <span>{{ formatRuntime(d.runtimeMinutes) }}</span>
+              }
+            } @else {
+              <span>{{ d.seasons }} {{ d.seasons === 1 ? 'stagione' : 'stagioni' }} · {{ d.episodes }} episodi</span>
+            }
+            <span>{{ d.type === 'movie' ? 'Film' : 'Serie TV' }}</span>
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              (click)="toggleSaved()"
+              [attr.aria-pressed]="saved()"
+              class="rounded-full bg-accent-400 px-5 py-2 text-sm font-bold text-surface-950 transition-colors hover:bg-accent-500"
+            >
+              {{ saved() ? '✓ Nella watchlist' : '＋ Aggiungi alla watchlist' }}
+            </button>
+            <button
+              type="button"
+              (click)="toggleWatched()"
+              [attr.aria-pressed]="watched()"
+              class="rounded-full border border-white/15 px-5 py-2 text-sm font-semibold text-ink transition-colors hover:border-accent-400"
+            >
+              {{ watched() ? '✓ Già visto' : 'Segna come già visto' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+          @if (d.tagline) {
+            <p class="mb-3 text-sm italic text-accent-400">{{ d.tagline }}</p>
+          }
+          <h2 class="text-lg font-bold">Trama</h2>
+          <p class="mt-2 leading-relaxed text-muted">{{ d.overview || 'Trama non disponibile.' }}</p>
+
+          @if (d.genres.length > 0) {
+            <ul class="mt-4 flex flex-wrap gap-2" aria-label="Generi">
+              @for (g of d.genres; track g.id) {
+                <li class="rounded-full border border-white/10 px-3 py-1 text-xs text-muted">{{ g.name }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <aside aria-label="Dove si guarda">
+          <h2 class="text-lg font-bold">Dove si guarda</h2>
+
+          @if (hasProviders()) {
+            @if (d.providers.flatrate.length > 0) {
+              <h3 class="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">Streaming</h3>
+              <ul class="mt-2 flex flex-wrap gap-2">
+                @for (p of d.providers.flatrate; track p.id) {
+                  <li class="flex items-center gap-2 rounded-lg border border-white/10 bg-surface-900 px-2.5 py-1.5">
+                    @if (providerLogoUrl(p.logoPath)) {
+                      <img [src]="providerLogoUrl(p.logoPath)" alt="" class="h-7 w-7 rounded object-cover" />
+                    }
+                    <span class="text-sm">{{ p.name }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            @if (d.providers.rent.length > 0) {
+              <h3 class="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">Noleggio</h3>
+              <ul class="mt-2 flex flex-wrap gap-2">
+                @for (p of d.providers.rent; track p.id) {
+                  <li class="flex items-center gap-2 rounded-lg border border-white/10 bg-surface-900 px-2.5 py-1.5">
+                    @if (providerLogoUrl(p.logoPath)) {
+                      <img [src]="providerLogoUrl(p.logoPath)" alt="" class="h-7 w-7 rounded object-cover" />
+                    }
+                    <span class="text-sm">{{ p.name }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            @if (d.providers.buy.length > 0) {
+              <h3 class="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">Acquisto</h3>
+              <ul class="mt-2 flex flex-wrap gap-2">
+                @for (p of d.providers.buy; track p.id) {
+                  <li class="flex items-center gap-2 rounded-lg border border-white/10 bg-surface-900 px-2.5 py-1.5">
+                    @if (providerLogoUrl(p.logoPath)) {
+                      <img [src]="providerLogoUrl(p.logoPath)" alt="" class="h-7 w-7 rounded object-cover" />
+                    }
+                    <span class="text-sm">{{ p.name }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="mt-3 text-sm text-muted">
+              Non risulta disponibile in streaming, noleggio o acquisto in Italia.
+            </p>
+          }
+
+          @if (d.providers.link) {
+            <a
+              [href]="d.providers.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent-400 hover:text-accent-500"
+            >
+              Vedi le disponibilità su TMDB ↗
+            </a>
+          }
+          <p class="mt-3 text-xs text-muted">Dati disponibilità forniti da JustWatch.</p>
+        </aside>
+      </div>
+
+      @if (trailerSrc(); as src) {
+        <section class="mt-10">
+          <h2 class="text-lg font-bold">Trailer</h2>
+          <div class="mt-3 aspect-video max-w-3xl overflow-hidden rounded-xl bg-surface-900">
+            <iframe
+              [src]="src"
+              [title]="'Trailer di ' + d.title"
+              class="h-full w-full"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </section>
+      }
+
+      @if (d.cast.length > 0) {
+        <section class="mt-10">
+          <h2 class="text-lg font-bold">Cast principale</h2>
+          <ul class="mt-3 flex gap-4 overflow-x-auto pb-2">
+            @for (m of d.cast; track m.id) {
+              <li class="w-28 shrink-0">
+                <div class="aspect-[2/3] overflow-hidden rounded-lg bg-surface-800">
+                  @if (profileUrl(m.profilePath)) {
+                    <img
+                      [src]="profileUrl(m.profilePath)"
+                      [alt]="m.name"
+                      loading="lazy"
+                      class="h-full w-full object-cover"
+                    />
+                  } @else {
+                    <div class="flex h-full items-center justify-center text-xs text-muted">Nessuna foto</div>
+                  }
+                </div>
+                <p class="mt-2 truncate text-sm font-medium">{{ m.name }}</p>
+                <p class="truncate text-xs text-muted">{{ m.character }}</p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (d.similar.length > 0) {
+        <section class="mt-10">
+          <h2 class="text-lg font-bold">Titoli simili</h2>
+          <div class="mt-3 flex gap-4 overflow-x-auto pb-2">
+            @for (item of d.similar; track item.type + '-' + item.id) {
+              <app-title-card [card]="item" />
+            }
+          </div>
+        </section>
+      }
+    </article>
+  }
+</section>

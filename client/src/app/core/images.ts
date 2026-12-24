@@ -11,3 +11,7 @@ export function backdropUrl(path: string | null, size: 'w780' | 'w1280' | 'origi
 export function profileUrl(path: string | null, size: 'w185' | 'h632' = 'w185'): string | null {
   return path ? `${TMDB_IMAGE_BASE}${size}${path}` : null;
 }
+
+export function providerLogoUrl(path: string | null): string | null {
+  return path ? `${TMDB_IMAGE_BASE}w92${path}` : null;
+}
