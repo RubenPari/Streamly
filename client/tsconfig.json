@@ -12,7 +12,13 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@streamly/api-types": ["../server/src/app.ts"],
+      "elysia": ["../server/node_modules/elysia/dist/index.d.ts"],
+      "elysia/*": ["../server/node_modules/elysia/*"],
+      "@elysiajs/cors": ["../server/node_modules/@elysiajs/cors/dist/index.d.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

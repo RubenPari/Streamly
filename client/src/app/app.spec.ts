@@ -23,5 +23,6 @@ describe('App', () => {
     expect(el.querySelector('footer')?.textContent).toContain(
       'This product uses the TMDB API but is not endorsed or certified by TMDB.',
     );
+    expect(el.querySelector('footer')?.textContent).toContain('Watch provider data powered by JustWatch.');
   });
 });
