@@ -1,0 +1,111 @@
+<div class="rounded-xl border border-white/5 bg-surface-900 p-4 sm:p-5">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <label class="flex flex-col gap-1.5 text-sm">
+      <span class="font-medium text-muted">Tipo</span>
+      <select
+        (change)="setTypeFrom($event)"
+        class="rounded-lg border border-white/10 bg-surface-800 px-3 py-2 text-ink focus:border-accent-400 focus:outline-none"
+      >
+        <option value="movie" [selected]="filters().type === 'movie'">Film</option>
+        <option value="tv" [selected]="filters().type === 'tv'">Serie TV</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1.5 text-sm">
+      <span class="font-medium text-muted">Piattaforma</span>
+      <select
+        (change)="setProviderFrom($event)"
+        class="rounded-lg border border-white/10 bg-surface-800 px-3 py-2 text-ink focus:border-accent-400 focus:outline-none"
+      >
+        <option value="" [selected]="filters().provider === null">Tutte</option>
+        @for (p of providers(); track p.id) {
+          <option [value]="p.id" [selected]="filters().provider === p.id">{{ p.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1.5 text-sm">
+      <span class="font-medium text-muted">Voto minimo</span>
+      <select
+        (change)="setMinRatingFrom($event)"
+        class="rounded-lg border border-white/10 bg-surface-800 px-3 py-2 text-ink focus:border-accent-400 focus:outline-none"
+      >
+        <option value="" [selected]="filters().minRating === null">Qualsiasi</option>
+        @for (r of ratings; track r) {
+          <option [value]="r" [selected]="filters().minRating === r">{{ r }}+</option>
+        }
+      </select>
+    </label>
+
+    @if (!compact()) {
+      <label class="flex flex-col gap-1.5 text-sm">
+        <span class="font-medium text-muted">Ordina per</span>
+        <select
+          (change)="setSortFrom($event)"
+          class="rounded-lg border border-white/10 bg-surface-800 px-3 py-2 text-ink focus:border-accent-400 focus:outline-none"
+        >
+          <option value="popularity" [selected]="filters().sort === 'popularity'">Popolarità</option>
+          <option value="rating" [selected]="filters().sort === 'rating'">Voto</option>
+          <option value="release" [selected]="filters().sort === 'release'">Data di uscita</option>
+        </select>
+      </label>
+    }
+  </div>
+
+  <fieldset class="mt-4">
+    <legend class="text-sm font-medium text-muted">Generi</legend>
+    <div class="mt-2 flex flex-wrap gap-2">
+      @for (g of genres(); track g.id) {
+        <button
+          type="button"
+          (click)="toggleGenre(g.id)"
+          [attr.aria-pressed]="filters().genres.includes(g.id)"
+          [class]="genreChipClass(g.id)"
+        >
+          {{ g.name }}
+        </button>
+      } @empty {
+        <span class="text-xs text-muted">Generi non disponibili.</span>
+      }
+    </div>
+  </fieldset>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:max-w-md">
+    <label class="flex flex-col gap-1.5 text-sm">
+      <span class="font-medium text-muted">Anno dal</span>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="1800"
+        max="2100"
+        placeholder="es. 1990"
+        [value]="filters().yearFrom ?? ''"
+        (change)="setYearFromFrom($event)"
+        class="rounded-lg border border-white/10 bg-surface-800 px-3 py-2 text-ink placeholder:text-muted focus:border-accent-400 focus:outline-none"
+      />
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm">
+      <span class="font-medium text-muted">Anno al</span>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="1800"
+        max="2100"
+        placeholder="es. 2024"
+        [value]="filters().yearTo ?? ''"
+        (change)="setYearToFrom($event)"
+        class="rounded-lg border border-white/10 bg-surface-800 px-3 py-2 text-ink placeholder:text-muted focus:border-accent-400 focus:outline-none"
+      />
+    </label>
+  </div>
+
+  <div class="mt-4 flex justify-end">
+    <button
+      type="button"
+      (click)="reset()"
+      class="rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent-400 hover:text-ink"
+    >
+      Azzera filtri
+    </button>
+  </div>
+</div>
