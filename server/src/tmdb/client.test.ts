@@ -31,6 +31,13 @@ describe('TmdbClient', () => {
     expect(url.searchParams.get('page')).toBe('2');
   });
 
+  it('uses a custom base URL when provided (e2e mock)', async () => {
+    const { calls, fetcher } = recordingFetcher(() => Response.json({ results: [] }));
+    const client = new TmdbClient('k', fetcher, 10 * 60_000, Date.now, 'http://127.0.0.1:4011');
+    await client.get('/movie/550', { language: 'it-IT' });
+    expect(calls[0]?.startsWith('http://127.0.0.1:4011/movie/550?')).toBe(true);
+  });
+
   it('sends a v4 Read Access Token (JWT) as a Bearer header, never in the URL', async () => {
     const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig';
     let seenInit: RequestInit | undefined;

@@ -44,6 +44,17 @@ cd server && bun run lint && bun test
 cd client && npm run lint && npm test -- --watch=false && npm run build
 ```
 
+## E2E tests
+
+Playwright runs the app against a deterministic local stack: a mock TMDB server (`e2e/mock-tmdb.ts`), the Elysia API pointed at it via `TMDB_BASE_URL`, and the Angular dev server. No TMDB key and no network needed; Playwright starts and stops all three itself (ports 4011, 3000 and 4200 must be free).
+
+```sh
+cd e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Deployment notes
 
 - The free API web service spins down after 15 min idle; the first request then takes ~1 min. The SPA shows a "server waking up" banner with automatic retry. No keep-alive pings (750 free instance-hours/month).

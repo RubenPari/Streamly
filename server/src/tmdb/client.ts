@@ -31,6 +31,7 @@ export class TmdbClient {
     private readonly fetcher: TmdbFetcher = (url, init) => fetch(url, init),
     private readonly ttlMs = 10 * 60_000,
     private readonly now: () => number = Date.now,
+    private readonly baseUrl = 'https://api.themoviedb.org/3',
   ) {
     this.useBearer = apiKey.startsWith('eyJ') && apiKey.split('.').length === 3;
   }
@@ -43,7 +44,7 @@ export class TmdbClient {
     if (!this.apiKey) {
       throw new TmdbError(500, 'TMDB_API_KEY is not configured on the server');
     }
-    const url = new URL(`https://api.themoviedb.org/3${path}`);
+    const url = new URL(`${this.baseUrl}${path}`);
     url.searchParams.set('language', language);
     if (!this.useBearer) url.searchParams.set('api_key', this.apiKey);
     for (const [key, value] of Object.entries(params)) {

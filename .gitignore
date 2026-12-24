@@ -25,3 +25,8 @@ out/
 
 # Logs
 *.log
+
+# Playwright (e2e)
+test-results/
+playwright-report/
+blob-report/
