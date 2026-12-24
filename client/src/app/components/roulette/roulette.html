@@ -1,0 +1,196 @@
+<section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16">
+  <div
+    class="overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-surface-900 via-surface-900 to-surface-800 p-6 sm:p-10"
+  >
+    <p class="text-sm font-semibold uppercase tracking-widest text-accent-400">
+      Film e serie TV, senza indecisioni
+    </p>
+    <h1 class="mt-3 max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">
+      Scopri cosa guardare stasera.
+    </h1>
+    <p class="mt-4 max-w-xl text-muted">
+      Cerca, esplora o lascia che la roulette scelga per te. Dove vederlo in streaming, noleggio o
+      acquisto — tutto in un posto.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        (click)="spin()"
+        [disabled]="busy()"
+        class="rounded-full bg-accent-400 px-6 py-3 font-bold text-surface-950 transition-colors hover:bg-accent-500 disabled:cursor-wait disabled:opacity-60"
+      >
+        {{ busy() ? 'Sto scegliendo…' : 'Gira la roulette' }}
+      </button>
+      <button
+        type="button"
+        (click)="toggleFilters()"
+        [attr.aria-expanded]="showFilters()"
+        class="rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent-400"
+      >
+        Filtri{{ activeFilterCount() > 0 ? ' (' + activeFilterCount() + ')' : '' }}
+      </button>
+    </div>
+
+    @if (showFilters()) {
+      <div class="mt-5 space-y-3">
+        <app-filter-panel
+          [compact]="true"
+          [filters]="options().filters"
+          (filtersChange)="setFilters($event)"
+        />
+        <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          <label class="flex items-center gap-2">
+            <input
+              type="checkbox"
+              [checked]="options().qualityFloor"
+              (change)="setQualityFloor($event)"
+              class="h-4 w-4 accent-accent-400"
+            />
+            Solo titoli con almeno 100 voti
+          </label>
+          <label class="flex items-center gap-2">
+            <input
+              type="checkbox"
+              [checked]="options().includeWatched"
+              (change)="setIncludeWatched($event)"
+              class="h-4 w-4 accent-accent-400"
+            />
+            Includi già visti
+          </label>
+        </div>
+      </div>
+    }
+
+    <div class="mt-8 flex min-h-[26rem] items-center justify-center" aria-live="polite">
+      @switch (state()) {
+        @case ('idle') {
+          <p class="max-w-md text-center text-sm text-muted">
+            Premi «Gira la roulette»: pesco un film o una serie a caso tra migliaia di titoli.
+          </p>
+        }
+        @case ('searching') {
+          <p class="text-sm text-muted">Sto cercando tra migliaia di titoli…</p>
+        }
+        @case ('spinning') {
+          <div class="flex flex-col items-center">
+            <div
+              class="h-64 w-44 overflow-hidden rounded-xl border border-white/10 bg-surface-800 shadow-2xl"
+            >
+              @if (spinPoster(); as p) {
+                <img [src]="posterUrl(p)" alt="" class="h-full w-full object-cover" />
+              }
+            </div>
+            <p class="mt-3 text-xs uppercase tracking-widest text-muted">Sto mescolando…</p>
+          </div>
+        }
+        @case ('empty') {
+          <p class="max-w-md text-center text-sm text-muted">
+            Nessun titolo trovato con questi filtri. Prova ad allargare la ricerca.
+          </p>
+        }
+        @case ('error') {
+          <p class="max-w-md text-center text-sm text-muted">
+            Impossibile completare l'estrazione. Riprova tra poco.
+          </p>
+        }
+        @case ('result') {
+          @if (result(); as r) {
+            <article class="flex w-full flex-col items-center gap-6 sm:flex-row sm:items-start">
+              <div
+                class="w-40 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-surface-800 shadow-2xl sm:w-48"
+              >
+                @if (posterUrl(r.posterPath)) {
+                  <img
+                    [src]="posterUrl(r.posterPath)"
+                    [alt]="r.title"
+                    class="aspect-[2/3] w-full object-cover"
+                  />
+                } @else {
+                  <div
+                    class="flex aspect-[2/3] w-full items-center justify-center p-3 text-center text-sm text-muted"
+                  >
+                    {{ r.title }}
+                  </div>
+                }
+              </div>
+
+              <div class="min-w-0 flex-1 text-center sm:text-left">
+                <p class="text-xs font-semibold uppercase tracking-widest text-accent-400">
+                  La roulette ha scelto
+                </p>
+                <h2 class="mt-1 text-2xl font-black tracking-tight">{{ r.title }}</h2>
+                <p class="mt-1 text-sm text-muted">
+                  <span class="font-bold text-accent-400">★ {{ r.voteAverage.toFixed(1) }}</span> ·
+                  {{ r.year ?? '—' }} · {{ r.type === 'movie' ? 'Film' : 'Serie TV' }}
+                </p>
+                <p class="mt-3 line-clamp-3 text-sm text-muted">{{ r.overview }}</p>
+
+                <div
+                  class="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start"
+                  aria-label="Disponibilità"
+                >
+                  @if (providerState() === 'loading') {
+                    <span class="text-xs text-muted">Verifico dove si guarda…</span>
+                  } @else if (providerState() === 'error') {
+                    <span class="text-xs text-muted">Disponibilità non verificate.</span>
+                  } @else if (providerState() === 'ready') {
+                    @if (providers(); as p) {
+                      @if (p.flatrate.length > 0) {
+                        @for (prov of p.flatrate; track prov.id) {
+                          <span
+                            class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-surface-900 px-2 py-1"
+                          >
+                            @if (providerLogoUrl(prov.logoPath)) {
+                              <img
+                                [src]="providerLogoUrl(prov.logoPath)"
+                                alt=""
+                                class="h-6 w-6 rounded object-cover"
+                              />
+                            }
+                            <span class="text-xs">{{ prov.name }}</span>
+                          </span>
+                        }
+                      } @else if (p.rent.length > 0 || p.buy.length > 0) {
+                        <span class="text-xs text-muted">Disponibile a noleggio o acquisto.</span>
+                      } @else {
+                        <span class="text-xs text-muted">
+                          Non risulta disponibile in streaming in Italia.
+                        </span>
+                      }
+                    }
+                  }
+                </div>
+
+                <div class="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
+                  <button
+                    type="button"
+                    (click)="spin()"
+                    [disabled]="busy()"
+                    class="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-accent-400 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    Rigira
+                  </button>
+                  <button
+                    type="button"
+                    (click)="toggleSaved()"
+                    [attr.aria-pressed]="saved()"
+                    class="rounded-full bg-accent-400 px-4 py-2 text-sm font-bold text-surface-950 transition-colors hover:bg-accent-500"
+                  >
+                    {{ saved() ? '✓ Nella watchlist' : '＋ Aggiungi alla watchlist' }}
+                  </button>
+                  <a
+                    [routerLink]="r.type === 'movie' ? ['/movie', r.id] : ['/tv', r.id]"
+                    class="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-accent-400"
+                  >
+                    Apri dettaglio
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        }
+      }
+    </div>
+  </div>
+</section>

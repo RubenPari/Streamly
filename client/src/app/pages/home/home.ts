@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import type { PagedResult, TitleCard } from '@streamly/api-types';
 import { ContentRow } from '../../components/content-row/content-row';
+import { Roulette } from '../../components/roulette/roulette';
 import { ApiClient } from '../../core/api';
 
 // TMDB provider IDs for the Italian market.
@@ -13,7 +14,7 @@ const PROVIDERS = {
 
 @Component({
   selector: 'app-home',
-  imports: [ContentRow],
+  imports: [ContentRow, Roulette],
   templateUrl: './home.html',
 })
 export class Home {
