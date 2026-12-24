@@ -3,9 +3,29 @@ import { Elysia } from 'elysia';
 import { TmdbClient, TmdbError } from './tmdb/client';
 import { tmdbRoutes } from './tmdb/routes';
 
+/**
+ * Normalize the CORS_ORIGIN env value (single origin or comma-separated list;
+ * tolerates quotes, whitespace, trailing slashes and a missing scheme).
+ */
+export function allowedOriginsFrom(corsOrigin?: string): string[] {
+  const origins = new Set<string>(['http://localhost:4200']);
+  for (const raw of (corsOrigin ?? '').split(',')) {
+    const cleaned = raw.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+    if (!cleaned) continue;
+    const hasScheme = /^https?:\/\//i.test(cleaned);
+    try {
+      const url = new URL(hasScheme ? cleaned : `https://${cleaned}`);
+      origins.add(`${url.protocol}//${url.host}`);
+      if (!hasScheme) origins.add(`http://${url.host}`);
+    } catch {
+      // Ignore malformed entries instead of crashing at boot.
+    }
+  }
+  return [...origins];
+}
+
 export function createApp(tmdb = new TmdbClient(''), corsOrigin?: string) {
-  const allowedOrigins = ['http://localhost:4200'];
-  if (corsOrigin) allowedOrigins.push(corsOrigin);
+  const allowedOrigins = allowedOriginsFrom(corsOrigin);
 
   return new Elysia()
     // onError must be registered before routes/plugins to apply to them.
