@@ -1,4 +1,9 @@
 <div class="flex min-h-dvh flex-col">
+  @if (waking()) {
+    <div role="status" class="bg-accent-400 px-4 py-2 text-center text-sm font-semibold text-surface-950">
+      Il server gratuito si sta riattivando: attendi circa un minuto…
+    </div>
+  }
   <header class="sticky top-0 z-40 border-b border-white/5 bg-surface-950/90 backdrop-blur">
     <nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6" aria-label="Principale">
       <a routerLink="/" class="text-xl font-black tracking-tight text-accent-400">Streamly</a>

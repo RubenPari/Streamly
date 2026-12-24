@@ -1,4 +1,4 @@
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+<section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
   <p class="text-sm font-semibold uppercase tracking-widest text-accent-400">Film e serie TV, senza indecisioni</p>
   <h1 class="mt-3 max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">Scopri cosa guardare stasera.</h1>
   <p class="mt-4 max-w-xl text-muted">
@@ -13,3 +13,9 @@
     Gira la roulette (in arrivo)
   </button>
 </section>
+
+<div class="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+  @for (row of rows; track row.title) {
+    <app-content-row [title]="row.title" [loader]="row.loader" />
+  }
+</div>
