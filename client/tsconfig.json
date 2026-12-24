@@ -15,9 +15,11 @@
     "module": "preserve",
     "paths": {
       "@streamly/api-types": ["../server/src/app.ts"],
-      "elysia": ["../server/node_modules/elysia/dist/index.d.ts"],
-      "elysia/*": ["../server/node_modules/elysia/*"],
-      "@elysiajs/cors": ["../server/node_modules/@elysiajs/cors/dist/index.d.ts"]
+      // Single elysia type copy for the whole program (server sources included).
+      // Keep these versions in sync with server/package.json.
+      "elysia": ["./node_modules/elysia/dist/index.d.ts"],
+      "elysia/*": ["./node_modules/elysia/*"],
+      "@elysiajs/cors": ["./node_modules/@elysiajs/cors/dist/index.d.ts"]
     }
   },
   "angularCompilerOptions": {

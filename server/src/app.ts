@@ -3,9 +3,8 @@ import { Elysia } from 'elysia';
 import { TmdbClient, TmdbError } from './tmdb/client';
 import { tmdbRoutes } from './tmdb/routes';
 
-export function createApp(tmdb = new TmdbClient(process.env['TMDB_API_KEY'] ?? '')) {
+export function createApp(tmdb = new TmdbClient(''), corsOrigin?: string) {
   const allowedOrigins = ['http://localhost:4200'];
-  const corsOrigin = process.env['CORS_ORIGIN'];
   if (corsOrigin) allowedOrigins.push(corsOrigin);
 
   return new Elysia()
