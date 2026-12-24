@@ -1,0 +1,48 @@
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  <h1 class="text-3xl font-black tracking-tight">Watchlist</h1>
+
+  <div class="mt-6 flex gap-2" role="tablist" aria-label="Liste personali">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'toWatch'"
+      (click)="tab.set('toWatch')"
+      class="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
+      [class.bg-accent-400]="tab() === 'toWatch'"
+      [class.text-surface-950]="tab() === 'toWatch'"
+      [class.bg-surface-800]="tab() !== 'toWatch'"
+      [class.text-muted]="tab() !== 'toWatch'"
+    >
+      Da vedere ({{ toWatch().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'watched'"
+      (click)="tab.set('watched')"
+      class="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
+      [class.bg-accent-400]="tab() === 'watched'"
+      [class.text-surface-950]="tab() === 'watched'"
+      [class.bg-surface-800]="tab() !== 'watched'"
+      [class.text-muted]="tab() !== 'watched'"
+    >
+      Già visti ({{ watched().length }})
+    </button>
+  </div>
+
+  @if (items().length > 0) {
+    <div class="mt-8 flex flex-wrap gap-4">
+      @for (entry of items(); track entry.type + '-' + entry.id) {
+        <app-title-card [card]="entry" [manageable]="true" />
+      }
+    </div>
+  } @else {
+    <p class="mt-10 text-muted">
+      @if (tab() === 'toWatch') {
+        La tua watchlist è vuota. Aggiungi titoli con il pulsante ＋ sulle locandine.
+      } @else {
+        Non hai ancora segnato nessun titolo come già visto.
+      }
+    </p>
+  }
+</section>

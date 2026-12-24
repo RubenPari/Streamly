@@ -1,0 +1,57 @@
+<div class="group relative w-36 shrink-0 sm:w-44">
+  <a
+    [routerLink]="detailLink()"
+    class="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+  >
+    <div class="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-800">
+      @if (poster()) {
+        <img
+          [src]="poster()"
+          [alt]="card().title"
+          loading="lazy"
+          class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+        />
+      } @else {
+        <div class="flex h-full w-full items-center justify-center p-2 text-center text-sm text-muted">
+          {{ card().title }}
+        </div>
+      }
+      <span
+        class="absolute left-1.5 top-1.5 rounded bg-surface-950/80 px-1.5 py-0.5 text-xs font-bold text-accent-400"
+      >
+        ★ {{ card().voteAverage.toFixed(1) }}
+      </span>
+    </div>
+    <p class="mt-2 truncate text-sm font-semibold">{{ card().title }}</p>
+    <p class="text-xs text-muted">{{ card().year ?? '—' }} · {{ card().type === 'movie' ? 'Film' : 'Serie' }}</p>
+  </a>
+
+  <button
+    type="button"
+    (click)="toggleSave()"
+    [attr.aria-label]="saved() ? 'Rimuovi dalla watchlist' : 'Aggiungi alla watchlist'"
+    [attr.aria-pressed]="saved()"
+    class="absolute right-1.5 top-1.5 rounded-full bg-surface-950/80 px-2 py-1 text-sm font-bold text-ink transition-colors hover:bg-surface-950 hover:text-accent-400"
+  >
+    {{ saved() ? '✓' : '＋' }}
+  </button>
+
+  @if (manageable()) {
+    <div class="mt-2 flex gap-2 text-xs">
+      <button
+        type="button"
+        (click)="toggleWatched()"
+        class="rounded-full border border-white/10 px-3 py-1 font-medium text-muted transition-colors hover:border-accent-400 hover:text-ink"
+      >
+        {{ watched() ? 'Da vedere' : 'Già visto' }}
+      </button>
+      <button
+        type="button"
+        (click)="remove()"
+        class="rounded-full border border-white/10 px-3 py-1 font-medium text-muted transition-colors hover:border-red-400 hover:text-ink"
+      >
+        Rimuovi
+      </button>
+    </div>
+  }
+</div>
