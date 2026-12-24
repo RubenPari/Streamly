@@ -1,0 +1,34 @@
+# Render blueprint: two services (agreed architecture).
+# - streamly: Angular SPA as a free static site (CDN, always awake, SPA rewrite).
+# - streamly-api: Elysia on Bun as a free web service (spins down when idle; no keep-alive).
+services:
+  - type: web
+    name: streamly-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: bun install --frozen-lockfile
+    startCommand: bun start
+    healthCheckPath: /api/health
+    envVars:
+      - key: BUN_VERSION
+        value: 1.3.9
+      - key: TMDB_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: streamly
+    runtime: static
+    rootDir: client
+    # Build Angular with Node/npm, never with Bun (known SASS-plugin regression).
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/client/browser
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

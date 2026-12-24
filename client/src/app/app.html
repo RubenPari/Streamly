@@ -1,0 +1,32 @@
+<div class="flex min-h-dvh flex-col">
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-surface-950/90 backdrop-blur">
+    <nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6" aria-label="Principale">
+      <a routerLink="/" class="text-xl font-black tracking-tight text-accent-400">Streamly</a>
+      <div class="flex items-center gap-4 text-sm font-medium text-muted">
+        <a
+          routerLink="/"
+          routerLinkActive="text-ink"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="transition-colors hover:text-ink"
+          >Home</a
+        >
+        <a routerLink="/esplora" routerLinkActive="text-ink" class="transition-colors hover:text-ink">Esplora</a>
+        <a routerLink="/watchlist" routerLinkActive="text-ink" class="transition-colors hover:text-ink">Watchlist</a>
+      </div>
+      <input
+        type="search"
+        placeholder="Cerca film o serie…"
+        aria-label="Cerca film o serie"
+        class="ml-auto w-full rounded-full border border-white/10 bg-surface-800 px-4 py-1.5 text-sm text-ink placeholder:text-muted focus:border-accent-400 focus:outline-none sm:w-64"
+      />
+    </nav>
+  </header>
+
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-white/5 px-4 py-6 text-center text-xs text-muted">
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </footer>
+</div>

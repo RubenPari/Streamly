@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+out/
+
+# Environment
+.env
+.env.local
+
+# Angular
+.angular/
+
+# Bun
+*.bun-build
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local agent config (machine-specific paths)
+.gemini/
+
+# Logs
+*.log
