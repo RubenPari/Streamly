@@ -1,0 +1,85 @@
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  @if (!query()) {
+    <h1 class="text-3xl font-black tracking-tight">Cerca</h1>
+    <p class="mt-3 text-muted">Scrivi il titolo di un film o di una serie TV nella barra di ricerca in alto.</p>
+  } @else {
+    <h1 class="text-3xl font-black tracking-tight">Risultati per «{{ query() }}»</h1>
+
+    <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Tipo di risultato">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'all'"
+        (click)="setTab('all')"
+        [class]="tabClass(tab() === 'all')"
+      >
+        Tutti
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'movie'"
+        (click)="setTab('movie')"
+        [class]="tabClass(tab() === 'movie')"
+      >
+        Film
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'tv'"
+        (click)="setTab('tv')"
+        [class]="tabClass(tab() === 'tv')"
+      >
+        Serie TV
+      </button>
+    </div>
+
+    @if (state() === 'loading') {
+      <div class="mt-8 flex flex-wrap gap-x-4 gap-y-6" aria-hidden="true">
+        @for (i of skeletons; track i) {
+          <div class="w-36 shrink-0 sm:w-44">
+            <div class="aspect-[2/3] animate-pulse rounded-lg bg-surface-800"></div>
+            <div class="mt-2 h-3 w-3/4 animate-pulse rounded bg-surface-800"></div>
+          </div>
+        }
+      </div>
+    } @else if (state() === 'error') {
+      <p class="mt-10 text-muted">Ricerca non disponibile al momento. Riprova tra poco.</p>
+    } @else if (visible().length === 0) {
+      @if (tab() !== 'all' && (result()?.results?.length ?? 0) > 0) {
+        <p class="mt-10 text-muted">
+          Nessun titolo di questo tipo in questa pagina. Prova la scheda «Tutti» o cambia pagina.
+        </p>
+      } @else {
+        <p class="mt-10 text-muted">Nessun risultato per «{{ query() }}».</p>
+      }
+    } @else {
+      <div class="mt-8 flex flex-wrap gap-x-4 gap-y-6">
+        @for (item of visible(); track item.type + '-' + item.id) {
+          <app-title-card [card]="item" />
+        }
+      </div>
+
+      <nav class="mt-10 flex items-center justify-center gap-4" aria-label="Paginazione">
+        <button
+          type="button"
+          (click)="goToPage(page() - 1)"
+          [disabled]="page() <= 1"
+          class="rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:border-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Precedente
+        </button>
+        <span class="text-sm text-muted">Pagina {{ page() }} di {{ totalPages() }}</span>
+        <button
+          type="button"
+          (click)="goToPage(page() + 1)"
+          [disabled]="page() >= totalPages()"
+          class="rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:border-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Successiva
+        </button>
+      </nav>
+    }
+  }
+</section>
