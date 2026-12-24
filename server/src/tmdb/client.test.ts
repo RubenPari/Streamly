@@ -11,14 +11,38 @@ function recordingFetcher(handler: (url: URL) => Response) {
 }
 
 describe('TmdbClient', () => {
-  it('sends Bearer auth and it-IT language by default', async () => {
+  it('sends a v3 API key as the api_key query parameter (no Authorization header)', async () => {
     let seenInit: RequestInit | undefined;
-    const client = new TmdbClient('secret', async (_url, init) => {
+    const client = new TmdbClient('v3key123', async (_url, init) => {
       seenInit = init;
       return Response.json({ ok: true });
     });
     await client.get('/movie/popular');
-    expect((seenInit?.headers as Record<string, string>)['Authorization']).toBe('Bearer secret');
+    expect((seenInit?.headers as Record<string, string>)['Authorization']).toBeUndefined();
+  });
+
+  it('uses the v3 key as api_key in the request URL', async () => {
+    const { calls, fetcher } = recordingFetcher(() => Response.json({ results: [] }));
+    const client = new TmdbClient('v3key123', fetcher);
+    await client.get('/movie/popular', { page: 2 });
+    const url = new URL(calls[0]!);
+    expect(url.searchParams.get('api_key')).toBe('v3key123');
+    expect(url.searchParams.get('language')).toBe('it-IT');
+    expect(url.searchParams.get('page')).toBe('2');
+  });
+
+  it('sends a v4 Read Access Token (JWT) as a Bearer header, never in the URL', async () => {
+    const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig';
+    let seenInit: RequestInit | undefined;
+    let seenUrl = '';
+    const client = new TmdbClient(jwt, async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return Response.json({ ok: true });
+    });
+    await client.get('/movie/popular');
+    expect((seenInit?.headers as Record<string, string>)['Authorization']).toBe(`Bearer ${jwt}`);
+    expect(new URL(seenUrl).searchParams.get('api_key')).toBeNull();
   });
 
   it('caches identical requests within the TTL', async () => {
