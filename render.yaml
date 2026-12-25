@@ -29,6 +29,11 @@ services:
       - key: NODE_VERSION
         value: 24
     routes:
+      # Same-origin API proxy: keeps session cookies first-party (onrender.com
+      # subdomains are cross-site). Must precede the SPA fallback below.
+      - type: rewrite
+        source: /api/*
+        destination: https://streamly-api-evri.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html

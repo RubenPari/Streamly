@@ -1,4 +1,4 @@
 export const environment = {
-  // Production API origin (Render web service streamly-api).
-  apiUrl: 'https://streamly-api-evri.onrender.com',
+  // Same origin: the Render static site rewrites /api/* to the API web service.
+  apiUrl: '',
 };

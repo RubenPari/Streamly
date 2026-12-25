@@ -31,7 +31,7 @@ bun install
 cp .env.example .env   # then fill TMDB_API_KEY
 bun run dev
 
-# SPA (http://localhost:4200)
+# SPA (http://localhost:4200; /api is proxied to :3000 via proxy.conf.json)
 cd client
 npm install
 npm start
@@ -59,6 +59,7 @@ npm test
 
 - The free API web service spins down after 15 min idle; the first request then takes ~1 min. The SPA shows a "server waking up" banner with automatic retry. No keep-alive pings (750 free instance-hours/month).
 - The static site is served from Render's CDN and never sleeps; SPA fallback via rewrite `/* -> /index.html`.
+- The SPA calls the API on its own origin: the static site rewrites `/api/*` to the API web service (rule listed before the SPA fallback), so cookies are first-party.
 - TMDB attribution is required and shown in the footer.
 
 ## Workflow

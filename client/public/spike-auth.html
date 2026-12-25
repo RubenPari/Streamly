@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Streamly – verifica proxy /api</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; background: #0b0b0f; color: #eee; margin: 1.5rem; }
+      button { font: inherit; padding: 0.6rem 1rem; margin: 0.25rem 0.25rem 0.25rem 0; border-radius: 0.5rem; border: 0; background: #e11d48; color: #fff; }
+      pre { white-space: pre-wrap; word-break: break-all; background: #16161d; padding: 1rem; border-radius: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <!-- Temporary page for the /api rewrite spike; remove with server/src/spike.ts. -->
+    <h1>Verifica proxy /api e cookie di prima parte</h1>
+    <p>1) Imposta il cookie (POST). 2) Ricarica la pagina. 3) Verifica il cookie (GET).</p>
+    <button id="set">1. Imposta cookie (POST)</button>
+    <button id="check">3. Verifica cookie (GET)</button>
+    <pre id="out">In attesa…</pre>
+    <script>
+      const out = document.getElementById('out');
+      const log = (label, ms, data) => {
+        out.textContent = `${label} in ${ms} ms\n${navigator.userAgent}\n\n${JSON.stringify(data, null, 2)}`;
+      };
+      const run = async (label, init) => {
+        out.textContent = `${label}… (se l'API è ferma può servire circa un minuto)`;
+        const start = performance.now();
+        try {
+          const res = await fetch('/api/_spike/cookie', init);
+          const text = await res.text();
+          let data;
+          try { data = JSON.parse(text); } catch { data = text; }
+          log(`${label}: HTTP ${res.status}`, Math.round(performance.now() - start), data);
+        } catch (error) {
+          log(`${label}: errore di rete`, Math.round(performance.now() - start), String(error));
+        }
+      };
+      document.getElementById('set').onclick = () =>
+        run('POST', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ping: 'pong', sentAt: new Date().toISOString() }),
+        });
+      document.getElementById('check').onclick = () => run('GET');
+    </script>
+  </body>
+</html>
