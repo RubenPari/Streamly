@@ -1,6 +1,5 @@
 import { cors } from '@elysiajs/cors';
 import { Elysia } from 'elysia';
-import { spikeRoutes } from './spike';
 import { TmdbClient, TmdbError } from './tmdb/client';
 import { tmdbRoutes } from './tmdb/routes';
 
@@ -38,7 +37,6 @@ export function createApp(tmdb = new TmdbClient(''), corsOrigin?: string) {
     })
     .use(cors({ origin: allowedOrigins }))
     .get('/api/health', () => ({ status: 'ok' }))
-    .use(spikeRoutes)
     .use(tmdbRoutes(tmdb));
 }
 
