@@ -27,6 +27,20 @@ jobs:
   server:
     name: Server (Elysia/Bun)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: streamly
+          POSTGRES_PASSWORD: streamly
+          POSTGRES_DB: streamly
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U streamly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: server
@@ -36,12 +50,31 @@ jobs:
         with:
           bun-version-file: server/.bun-version
       - run: bun install --frozen-lockfile
+      - name: Create test database
+        run: psql postgresql://streamly:streamly@localhost:5432/streamly -c "CREATE DATABASE streamly_test OWNER streamly;"
       - run: bun run lint
       - run: bun test
+        env:
+          DATABASE_URL: postgresql://streamly:streamly@localhost:5432/streamly
+          TEST_DATABASE_URL: postgresql://streamly:streamly@localhost:5432/streamly_test
 
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: streamly
+          POSTGRES_PASSWORD: streamly
+          POSTGRES_DB: streamly
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U streamly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -57,6 +90,8 @@ jobs:
       - name: Install server dependencies
         working-directory: server
         run: bun install --frozen-lockfile
+      - name: Create test database
+        run: psql postgresql://streamly:streamly@localhost:5432/streamly -c "CREATE DATABASE streamly_test OWNER streamly;"
       - name: Install client dependencies
         working-directory: client
         run: npm ci
@@ -71,6 +106,8 @@ jobs:
         run: npm test
         env:
           CI: 'true'
+          DATABASE_URL: postgresql://streamly:streamly@localhost:5432/streamly
+          TEST_DATABASE_URL: postgresql://streamly:streamly@localhost:5432/streamly_test
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
