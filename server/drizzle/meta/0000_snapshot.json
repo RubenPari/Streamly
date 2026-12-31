@@ -1,5 +1,5 @@
 {
-  "id": "f707169d-58e7-4493-914d-fba7747f22a9",
+  "id": "f14e32e3-4ca7-40b7-be1e-e5c938e48a78",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -63,11 +63,9 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "library_entries_pkey": {
-          "name": "library_entries_pkey",
-          "nullsNotDistinct": false,
+      "compositePrimaryKeys": {
+        "library_entries_user_id_tmdb_id_type_pk": {
+          "name": "library_entries_user_id_tmdb_id_type_pk",
           "columns": [
             "user_id",
             "tmdb_id",
@@ -75,6 +73,7 @@
           ]
         }
       },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

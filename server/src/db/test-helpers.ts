@@ -13,9 +13,8 @@
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as schema from './schema';
+import { MIGRATIONS_DIR } from './paths';
 
 let sql: ReturnType<typeof postgres> | null = null;
 let db: ReturnType<typeof drizzle<typeof schema>> | null = null;
@@ -32,7 +31,7 @@ function getUrl(): string {
   return url;
 }
 
-function ensurePool() {
+function getOrCreatePool() {
   if (!sql || !db) {
     sql = postgres(getUrl(), { max: 5 });
     db = drizzle(sql, { schema });
@@ -40,14 +39,14 @@ function ensurePool() {
   return { sql: sql!, db: db! };
 }
 
-const migrationsFolder = resolve(fileURLToPath(import.meta.url), '../../../..', 'drizzle');
+const migrationsFolder = MIGRATIONS_DIR;
 
 /**
  * Returns the shared test Drizzle client, running migrations on first call.
  * Call this in a `beforeAll` or at the top level of a test file.
  */
 export async function getTestDb() {
-  const { db } = ensurePool();
+  const { db } = getOrCreatePool();
   if (!migrated) {
     await migrate(db, { migrationsFolder });
     migrated = true;
@@ -60,7 +59,7 @@ export async function getTestDb() {
  * Call in `afterEach` to isolate tests from each other.
  */
 export async function truncateAll() {
-  const { sql } = ensurePool();
+  const { sql } = getOrCreatePool();
   await sql`TRUNCATE TABLE sessions, library_entries, users RESTART IDENTITY CASCADE`;
 }
 

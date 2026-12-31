@@ -7,8 +7,7 @@
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { MIGRATIONS_DIR } from './paths';
 
 const url = process.env['DATABASE_URL'];
 if (!url) {
@@ -21,7 +20,7 @@ if (!url) {
 const sql = postgres(url, { max: 1 });
 const db = drizzle(sql);
 
-const migrationsFolder = resolve(fileURLToPath(import.meta.url), '../../..', 'drizzle');
+const migrationsFolder = MIGRATIONS_DIR;
 
 await migrate(db, { migrationsFolder });
 await sql.end();

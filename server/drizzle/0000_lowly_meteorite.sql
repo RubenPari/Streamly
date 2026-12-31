@@ -5,7 +5,7 @@ CREATE TABLE "library_entries" (
 	"card" jsonb NOT NULL,
 	"added_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"watched" boolean DEFAULT false NOT NULL,
-	CONSTRAINT "library_entries_pkey" UNIQUE("user_id","tmdb_id","type")
+	CONSTRAINT "library_entries_user_id_tmdb_id_type_pk" PRIMARY KEY("user_id","tmdb_id","type")
 );
 --> statement-breakpoint
 CREATE TABLE "sessions" (

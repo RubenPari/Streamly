@@ -1,7 +1,20 @@
-import { boolean, index, jsonb, pgTable, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
+import type { TitleCard } from '../tmdb/types';
+
+/** Discriminates the two entry kinds the library tracks. */
+export type EntryType = 'movie' | 'tv';
 
 export const users = pgTable('users', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  // Stored lowercased; callers must lowercase before insert.
   username: text('username').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   recoveryCodeHash: text('recovery_code_hash').notNull(),
@@ -30,10 +43,10 @@ export const libraryEntries = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     tmdbId: text('tmdb_id').notNull(),
-    type: text('type').notNull(), // 'movie' | 'tv'
-    card: jsonb('card').notNull(),
+    type: text('type').notNull().$type<EntryType>(),
+    card: jsonb('card').notNull().$type<TitleCard>(),
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
     watched: boolean('watched').notNull().default(false),
   },
-  (t) => [unique('library_entries_pkey').on(t.userId, t.tmdbId, t.type)],
+  (t) => [primaryKey({ columns: [t.userId, t.tmdbId, t.type] })],
 );

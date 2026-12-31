@@ -4,9 +4,23 @@
  * These tests are skipped when TEST_DATABASE_URL is absent (no local Postgres).
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
+import type { TitleCard } from '../tmdb/types';
 import { closeTestDb, getTestDb, truncateAll } from './test-helpers';
 
 const skip = !process.env['TEST_DATABASE_URL'];
+
+/** Minimal valid TitleCard for test inserts. */
+const stubCard: TitleCard = {
+  id: 550,
+  type: 'movie',
+  title: 'Fight Club',
+  year: '1999',
+  posterPath: null,
+  backdropPath: null,
+  voteAverage: 8.4,
+  voteCount: 28000,
+  overview: '',
+};
 
 describe.if(!skip)('DB schema + migrations', () => {
   beforeAll(async () => {
@@ -23,12 +37,12 @@ describe.if(!skip)('DB schema + migrations', () => {
 
   it('applies migrations to an empty DB and is idempotent (run twice)', async () => {
     // Migrations already run in beforeAll via getTestDb().
-    // Running again must not throw (drizzle-kit migrate is idempotent).
+    // Running again must not throw (drizzle migrator is idempotent).
     const db = await getTestDb();
     expect(db).toBeDefined();
   });
 
-  it('inserts and retrieves a user with lowercased username', async () => {
+  it('inserts and retrieves a user', async () => {
     const db = await getTestDb();
     const { users } = await import('./schema');
 
@@ -49,11 +63,7 @@ describe.if(!skip)('DB schema + migrations', () => {
 
     const [user] = await db
       .insert(users)
-      .values({
-        username: 'bob',
-        passwordHash: 'h',
-        recoveryCodeHash: 'r',
-      })
+      .values({ username: 'bob', passwordHash: 'h', recoveryCodeHash: 'r' })
       .returning();
 
     await db.insert(sessions).values({
@@ -66,7 +76,7 @@ describe.if(!skip)('DB schema + migrations', () => {
       userId: user!.id,
       tmdbId: '550',
       type: 'movie',
-      card: { title: 'Fight Club' },
+      card: stubCard,
     });
 
     const { eq } = await import('drizzle-orm');
@@ -78,7 +88,7 @@ describe.if(!skip)('DB schema + migrations', () => {
     expect(lib).toHaveLength(0);
   });
 
-  it('enforces the library_entries composite unique key', async () => {
+  it('enforces the library_entries composite primary key', async () => {
     const db = await getTestDb();
     const { users, libraryEntries } = await import('./schema');
 
@@ -91,15 +101,15 @@ describe.if(!skip)('DB schema + migrations', () => {
       userId: user!.id,
       tmdbId: '1',
       type: 'movie',
-      card: {},
+      card: stubCard,
     });
 
-    expect(
+    await expect(
       db.insert(libraryEntries).values({
         userId: user!.id,
         tmdbId: '1',
         type: 'movie',
-        card: {},
+        card: stubCard,
       }),
     ).rejects.toThrow();
   });
