@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: streamly
+      POSTGRES_PASSWORD: streamly
+      POSTGRES_DB: streamly
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Create the test database alongside the main one on first start.
+      - ./docker/postgres-initdb:/docker-entrypoint-initdb.d
+
+volumes:
+  postgres_data:
