@@ -110,7 +110,7 @@ describe.if(!skip)('DB schema + migrations', () => {
         tmdbId: '1',
         type: 'movie',
         card: stubCard,
-      }),
+      }).execute(),
     ).rejects.toThrow();
   });
 });
